@@ -2,15 +2,18 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
 	"keepup-helm-scraper/src/config"
 	"keepup-helm-scraper/src/rules"
 	"log"
+	"maps"
 	"net/http"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -34,6 +37,8 @@ type ClusterInfo struct {
 	HelmCharts  []HelmChartInfo `json:"helm_charts"`
 }
 
+var versionRe = regexp.MustCompile(`(\d+)\.(\d+)(\.\d+)?`)
+
 func main() {
 	ctx := context.Background()
 
@@ -52,44 +57,12 @@ func main() {
 		log.Fatalf("Can't configure RULES_FILE: %v", err)
 	}
 
-	var versionRe = regexp.MustCompile(`(\d+)\.(\d+)(\.\d+)?`)
-
 	imagesByNs, err := сollectNamespaceImages(ctx, clientset)
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	uniqImagesByNs := make(map[string]map[string]string)
-	for ns, images := range imagesByNs {
-		log.Println("Processing namespace:", ns)
-		for _, img := range images {
-			for _, rule := range rules {
-				if rule.DetectionRegex.MatchString(img) {
-					log.Printf("Matched %s -> %s\n", img, rule.ApplicationName)
-					if v, ok := normalizeSemVer(rule.VersionRegex.FindString(img), versionRe); ok {
-						log.Printf("Normalized %-90s -> %s\n", img, v)
-						if _, ok := uniqImagesByNs[ns]; !ok {
-							uniqImagesByNs[ns] = make(map[string]string)
-						}
-						uniqImagesByNs[ns][rule.ApplicationName] = v
-					} else {
-						log.Printf("%-90s -> no version\n", img)
-					}
-				}
-			}
-		}
-	}
-
-	var imagesInstalled []HelmChartInfo
-	for ns, versionedImage := range uniqImagesByNs {
-		for i, v := range versionedImage {
-			imagesInstalled = append(imagesInstalled, HelmChartInfo{
-				ChartName: i,
-				Version:   v,
-				Namespace: ns,
-			})
-		}
-	}
+	imagesInstalled := detectApplications(imagesByNs, rules)
 
 	clusterName := getClusterName()
 	kubeVersion := getKubernetesVersion(clientset)
@@ -108,7 +81,39 @@ func main() {
 	}
 
 	log.Printf("Sending versions: %s", imagesInstalled)
-	sendDataToAPI(jsonData)
+	if err := sendDataToAPI(config.GetEnvConfig().API_URL, config.GetEnvConfig().API_TOKEN, jsonData); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func detectApplications(imagesByNs map[string][]string, rules []rules.Rule) []HelmChartInfo {
+	found := make(map[HelmChartInfo]struct{})
+	for ns, images := range imagesByNs {
+		log.Println("Processing namespace:", ns)
+		for _, img := range images {
+			for _, rule := range rules {
+				if !rule.DetectionRegex.MatchString(img) {
+					continue
+				}
+				log.Printf("Matched %s -> %s\n", img, rule.ApplicationName)
+				v, ok := normalizeSemVer(rule.VersionRegex.FindString(img))
+				if !ok {
+					log.Printf("%-90s -> no version\n", img)
+					continue
+				}
+				log.Printf("Normalized %-90s -> %s\n", img, v)
+				found[HelmChartInfo{ChartName: rule.ApplicationName, Version: v, Namespace: ns}] = struct{}{}
+			}
+		}
+	}
+
+	return slices.SortedFunc(maps.Keys(found), func(a, b HelmChartInfo) int {
+		return cmp.Or(
+			strings.Compare(a.Namespace, b.Namespace),
+			strings.Compare(a.ChartName, b.ChartName),
+			strings.Compare(a.Version, b.Version),
+		)
+	})
 }
 
 func сollectNamespaceImages(
@@ -138,6 +143,9 @@ func сollectNamespaceImages(
 			return nil, err
 		}
 		if err := collectFromDaemonSets(ctx, client, nsName, acc); err != nil {
+			return nil, err
+		}
+		if err := collectFromOperatorPods(ctx, client, nsName, acc); err != nil {
 			return nil, err
 		}
 	}
@@ -217,7 +225,39 @@ func collectFromDaemonSets(
 	return nil
 }
 
-func normalizeSemVer(imageVer string, versionRe *regexp.Regexp) (string, bool) {
+func collectFromOperatorPods(
+	ctx context.Context,
+	client kubernetes.Interface,
+	ns string,
+	acc map[string]map[string]int,
+) error {
+	pods, err := client.CoreV1().Pods(ns).List(ctx, metav1.ListOptions{})
+	if err != nil {
+		return err
+	}
+
+	for _, p := range pods.Items {
+		if isOperatorPod(p) {
+			collectImages(p.Spec, ns, acc)
+		}
+	}
+	return nil
+}
+
+// isOperatorPod skips CI and workflow pods: they have no controller or don't restart.
+func isOperatorPod(pod corev1.Pod) bool {
+	owner := metav1.GetControllerOf(&pod)
+	if owner == nil || pod.Spec.RestartPolicy != corev1.RestartPolicyAlways {
+		return false
+	}
+	switch owner.Kind {
+	case "ReplicaSet", "StatefulSet", "DaemonSet", "Job":
+		return false
+	}
+	return true
+}
+
+func normalizeSemVer(imageVer string) (string, bool) {
 	m := versionRe.FindStringSubmatch(imageVer)
 	if m == nil {
 		return "", false
@@ -235,19 +275,15 @@ func normalizeSemVer(imageVer string, versionRe *regexp.Regexp) (string, bool) {
 	return fmt.Sprintf("%s.%s%s", major, minor, patch), true
 }
 
-func sendDataToAPI(jsonData []byte) {
-	apiURL := config.GetEnvConfig().API_URL
-	apiToken := config.GetEnvConfig().API_TOKEN
-
+func sendDataToAPI(apiURL, apiToken string, jsonData []byte) error {
 	if apiURL == "" || apiToken == "" {
 		log.Println("API_URL or API_TOKEN not set, skipping API request")
-		return
+		return nil
 	}
 
 	req, err := http.NewRequest("PUT", apiURL, bytes.NewBuffer(jsonData))
 	if err != nil {
-		log.Printf("Failed to create request: %v", err)
-		return
+		return fmt.Errorf("failed to create request: %w", err)
 	}
 
 	req.Header.Set("Content-Type", "application/json")
@@ -256,16 +292,15 @@ func sendDataToAPI(jsonData []byte) {
 	client := &http.Client{Timeout: 30 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
-		log.Printf("Failed to send data to API: %v", err)
-		return
+		return fmt.Errorf("failed to send data to API: %w", err)
 	}
 	defer resp.Body.Close()
 
-	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
-		log.Println("Successfully sent data to API")
-	} else {
-		log.Printf("API request failed with status: %d", resp.StatusCode)
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return fmt.Errorf("API request failed with status: %d", resp.StatusCode)
 	}
+	log.Println("Successfully sent data to API")
+	return nil
 }
 
 func getClusterName() string {

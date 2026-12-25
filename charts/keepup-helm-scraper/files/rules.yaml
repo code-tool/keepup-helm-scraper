@@ -1,0 +1,84 @@
+docker:
+- applicationName: 'rabbitmq'
+  detectionRegex: '(^|\/)rabbitmq:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'redis'
+  detectionRegex: '(^|\/)redis:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'memcached'
+  detectionRegex: '(^|\/)memcached:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'victoriametrics'
+  detectionRegex: 'victoriametrics\/victoria-metrics:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'envoy'
+  detectionRegex: '\/envoy:'
+  versionRegex: '(:(.*-)?v(\d+)\.(\d+)(.\d+)?(-latest)?)$'
+
+- applicationName: 'ingress-nginx'
+  detectionRegex: '\/ingress-nginx\/controller:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'nginx-opentracing'
+  detectionRegex: '\/nginx-opentracing:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'proxysql'
+  detectionRegex: '\/proxysql:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'nginx'
+  detectionRegex: '(^|\/)nginx:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'headscale'
+  detectionRegex: '(^|\/)headscale:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'elasticsearch'
+  detectionRegex: 'docker\.elastic\.co\/elasticsearch\/elasticsearch:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'kibana'
+  detectionRegex: 'docker\.elastic\.co\/kibana\/kibana:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'synapse'
+  detectionRegex: 'ghcr\.io\/code-tool\/matrix-stack\/synapse:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'authentik'
+  detectionRegex: 'ghcr\.io\/goauthentik\/server:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'argo-cd'
+  detectionRegex: 'quay\.io\/argoproj\/argocd:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'grafana'
+  detectionRegex: '(^|\/)grafana\/grafana:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'flux-operator'
+  detectionRegex: 'ghcr\.io\/controlplaneio-fluxcd\/flux-operator:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'vaultwarden'
+  detectionRegex: '(^|\/)vaultwarden\/server:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'openbao'
+  detectionRegex: 'quay\.io\/openbao\/openbao:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'metallb'
+  detectionRegex: 'quay\.io\/metallb\/controller:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'gitlab-runner'
+  detectionRegex: '\/gitlab-runner:'
+  versionRegex: ':([A-Za-z][A-Za-z0-9-]*-)?(v)?(\d+)\.(\d+)(\.(\d+))?((@sha)?.*)?$'

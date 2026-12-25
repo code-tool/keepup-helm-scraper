@@ -40,7 +40,7 @@ func init() {
 	}
 	_, found = os.LookupEnv("RULES_FILE")
 	if !found {
-		os.Setenv("RULES_FILE", "./keepup-detection.yaml")
+		os.Setenv("RULES_FILE", "../charts/keepup-helm-scraper/files/rules.yaml")
 	}
 	refl := reflect.ValueOf(config).Elem()
 	numFields := refl.NumField()
