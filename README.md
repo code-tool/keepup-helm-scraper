@@ -16,10 +16,10 @@ A Kubernetes CronJob that scans every Deployment, StatefulSet, and DaemonSet in 
 On each run the scraper:
 
 1. Connects to the cluster via in-cluster config.
-2. Collects every container and init-container image, across all namespaces, from Deployments, StatefulSets, and DaemonSets.
+2. Collects every container and init-container image, across all namespaces, from Deployments, StatefulSets, DaemonSets, and pods managed directly by an operator.
 3. Matches each image string against the rules in `rules.yaml` (`detectionRegex`).
 4. Extracts and normalizes the matched version to `major.minor.patch` semver (`versionRegex`).
-5. Sends one `PUT` request with the aggregated cluster payload to `API_URL`.
+5. Sends one `PUT` request with the aggregated cluster payload to `API_URL`. A failed request fails the Job.
 
 ```jsonc
 {
@@ -33,8 +33,6 @@ On each run the scraper:
   ]
 }
 ```
-
-There are no unit tests for this project.
 
 ## Deploying with Helm
 
@@ -59,7 +57,7 @@ Deploy:
 helm install keepup-helm-scraper keepup-helm-scraper/keepup-helm-scraper -f values-override.yaml
 ```
 
-The chart bundles a `ConfigMap` with the default detection rules (`templates/configmap.yaml`), a `Secret` built from every key under `env:` (`templates/secret.yaml`, injected via `envFrom`), and RBAC (`ClusterRole`/`ClusterRoleBinding`) so the scraper can list resources across all namespaces. The CronJob schedule and job history limits are controlled by `cronjob.*` in `values.yaml` (default: every 3 hours).
+The chart bundles a `ConfigMap` with the default detection rules (`files/rules.yaml`), a `Secret` built from every key under `env:` (`templates/secret.yaml`, injected via `envFrom`), and RBAC (`ClusterRole`/`ClusterRoleBinding`) so the scraper can list resources across all namespaces. The CronJob schedule and job history limits are controlled by `cronjob.*` in `values.yaml` (default: every 3 hours).
 
 ## Configuration
 
@@ -73,11 +71,11 @@ All variables below are required — the process panics at startup if any is mis
 | `CLUSTER_NAME` | `prod-eu` | reported as `cluster_name`; falls back to `minikube` if unset at runtime |
 | `TEAM` | `platform` | reported as `team`; empty string if unset at runtime |
 | `ENVIRONMENT` | `prod` | reported as `environment`; must be `prod` or `non-prod` (case-insensitive), defaults to `prod` if empty; any other value makes the process exit |
-| `RULES_FILE` | `./keepup-detection.yaml` | path to the detection rules YAML (defaults to `./keepup-detection.yaml`) |
+| `RULES_FILE` | `/config/rules.yaml` | path to the detection rules YAML (defaults to the chart's `files/rules.yaml`, relative to `src/`) |
 
 ## Detection rules
 
-Rules live under the `docker:` key, either in `keepup-detection.yaml` (local dev) or inlined in the Helm chart's `ConfigMap` (`charts/keepup-helm-scraper/templates/configmap.yaml`) for cluster deployments — keep both in sync when adding a rule.
+Rules live under the `docker:` key in `charts/keepup-helm-scraper/files/rules.yaml`. The chart renders the file into a `ConfigMap`, and local runs read it directly. Add an example image to `src/main_test.go` with every new rule.
 
 Each rule has:
 
@@ -96,10 +94,14 @@ The `versionRegex` above tolerates an arbitrary alphanumeric prefix before the v
 
 ## Local development
 
-Requires `.env` and a rules file (`keepup-detection.yaml`) in the working directory, plus a reachable Kubernetes API (via in-cluster config or a local proxy).
+Requires `.env` in the working directory, plus a reachable Kubernetes API (via in-cluster config or a local proxy).
 
 ```bash
 cd src && go run main.go
+```
+
+```bash
+go test ./...
 ```
 
 ## Build
