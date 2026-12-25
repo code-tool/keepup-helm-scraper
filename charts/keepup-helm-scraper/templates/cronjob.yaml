@@ -23,6 +23,14 @@ spec:
               envFrom:
                 - secretRef:
                     name: {{ .Release.Name }}
+              {{- if .Values.existingSecret.name }}
+              env:
+                - name: API_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ .Values.existingSecret.name }}
+                      key: {{ .Values.existingSecret.key }}
+              {{- end }}
               volumeMounts:
                 - name: config
                   mountPath: "{{ .Values.env.RULES_FILE }}"

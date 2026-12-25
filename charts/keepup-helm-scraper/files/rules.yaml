@@ -82,3 +82,47 @@ docker:
 - applicationName: 'gitlab-runner'
   detectionRegex: '\/gitlab-runner:'
   versionRegex: ':([A-Za-z][A-Za-z0-9-]*-)?(v)?(\d+)\.(\d+)(\.(\d+))?((@sha)?.*)?$'
+
+- applicationName: 'clickhouse'
+  detectionRegex: '(^|\/)(clickhouse-server|bitnami(legacy)?\/clickhouse):'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'zookeeper'
+  detectionRegex: '(^|docker\.io\/|library\/|bitnami\/|bitnamilegacy\/)zookeeper:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'apache-kafka'
+  detectionRegex: '(^|\/)(apache|bitnami|bitnamilegacy)\/kafka(-native)?:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'apache-kafka'
+  detectionRegex: '(^|\/)strimzi\/kafka:'
+  versionRegex: '-kafka-(\d+)\.(\d+)(\.(\d+))?'
+
+- applicationName: 'keycloak'
+  detectionRegex: '(^|\/)keycloak:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'fluent-bit'
+  detectionRegex: '(^|\/)fluent-bit:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'keda'
+  detectionRegex: '(^|\/)kedacore\/keda:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'eck-operator'
+  detectionRegex: '(^|\/)eck\/eck-operator:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'cloudnative-pg'
+  detectionRegex: '(^|\/)cloudnative-pg\/cloudnative-pg:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'postgresql'
+  detectionRegex: '(^|\/)cloudnative-pg\/postgresql:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
+
+- applicationName: 'frr'
+  detectionRegex: '(^|\/)frrouting\/frr:'
+  versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'

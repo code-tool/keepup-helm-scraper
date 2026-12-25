@@ -18,7 +18,7 @@ On each run the scraper:
 1. Connects to the cluster via in-cluster config.
 2. Collects every container and init-container image, across all namespaces, from Deployments, StatefulSets, DaemonSets, and pods managed directly by an operator.
 3. Matches each image string against the rules in `rules.yaml` (`detectionRegex`).
-4. Extracts and normalizes the matched version to `major.minor.patch` semver (`versionRegex`).
+4. Extracts and normalizes the matched version to `major.minor.patch`, keeping a fourth part if there is one (`versionRegex`).
 5. Sends one `PUT` request with the aggregated cluster payload to `API_URL`. A failed request fails the Job.
 
 ```jsonc
@@ -49,6 +49,14 @@ env:
   ENVIRONMENT: 'prod'  # or 'non-prod'
   API_URL: 'https://keepup.host/helm-cluster'
   API_TOKEN: 'api-token-to-access-the-API_URL'
+```
+
+To take the token from an existing `Secret`, leave `env.API_TOKEN` out and set:
+
+```yaml
+existingSecret:
+  name: 'my-secret'
+  key: 'API_TOKEN'
 ```
 
 Deploy:
