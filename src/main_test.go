@@ -35,6 +35,7 @@ func TestRules(t *testing.T) {
 		{"docker.io/bitnamilegacy/memcached:1.6.29-debian-12-r0", "memcached", "1.6.29"},
 		{"memcached:1.6.18", "memcached", "1.6.18"},
 		{"victoriametrics/victoria-metrics:v1.132.0", "victoriametrics", "1.132.0"},
+		{"registry.example.com/victoriametrics/vmstorage:v1.122.0-cluster", "victoriametrics", "1.122.0"},
 		{"docker.io/envoyproxy/envoy:distroless-v1.32.0", "envoy", "1.32.0"},
 		{"registry.k8s.io/ingress-nginx/controller:v1.14.1" + digest, "ingress-nginx", "1.14.1"},
 		{"registry.example.com/nginx-opentracing:0.40.0", "nginx-opentracing", "0.40.0"},
@@ -72,6 +73,9 @@ func TestRules(t *testing.T) {
 		{"ghcr.io/cloudnative-pg/postgresql:16.4-1-bullseye", "postgresql", "16.4.0"},
 		{"quay.io/frrouting/frr:10.4.1", "frr", "10.4.1"},
 
+		{image: "victoriametrics/vmselect:v1.122.0-cluster"},
+		{image: "victoriametrics/vmagent:v1.122.0"},
+		{image: "victoriametrics/operator:v0.61.2"},
 		{image: "clickhouse/clickhouse-keeper:25.3.2.39"},
 		{image: "altinity/clickhouse-operator:0.25.0"},
 		{image: "pravega/zookeeper:0.2.15"},
