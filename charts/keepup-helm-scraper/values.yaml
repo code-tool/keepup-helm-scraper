@@ -13,6 +13,11 @@ cronjob:
 rbac:
   create: true
 
+# Take API_TOKEN from an existing Secret instead of env.API_TOKEN
+existingSecret:
+  name: ''
+  key: API_TOKEN
+
 env:
   CLUSTER_NAME: ''
   TEAM: ''

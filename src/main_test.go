@@ -55,7 +55,32 @@ func TestRules(t *testing.T) {
 		{"quay.io/openbao/openbao:2.4.1", "openbao", "2.4.1"},
 		{"quay.io/metallb/controller:v0.15.3", "metallb", "0.15.3"},
 		{"registry.gitlab.com/gitlab-org/gitlab-runner:alpine-v18.1.3", "gitlab-runner", "18.1.3"},
+		{"clickhouse/clickhouse-server:25.3.2.39-alpine", "clickhouse", "25.3.2.39"},
+		{"clickhouse/clickhouse-server:26.8", "clickhouse", "26.8.0"},
+		{"altinity/clickhouse-server:25.3.14.10004.altinitystable", "clickhouse", "25.3.14.10004"},
+		{"docker.io/bitnamilegacy/clickhouse:25.7.5-debian-12-r0", "clickhouse", "25.7.5"},
+		{"zookeeper:3.9.7-jre-17", "zookeeper", "3.9.7"},
+		{"docker.io/bitnamilegacy/zookeeper:3.9.3-debian-12-r22", "zookeeper", "3.9.3"},
+		{"apache/kafka:4.4.0", "apache-kafka", "4.4.0"},
+		{"docker.io/bitnamilegacy/kafka:4.0.0-debian-12-r10", "apache-kafka", "4.0.0"},
+		{"quay.io/strimzi/kafka:0.45.0-kafka-3.9.0", "apache-kafka", "3.9.0"},
+		{"quay.io/keycloak/keycloak:26.8.4-2", "keycloak", "26.8.4"},
+		{"cr.fluentbit.io/fluent/fluent-bit:5.2.2", "fluent-bit", "5.2.2"},
+		{"ghcr.io/kedacore/keda:2.16.0", "keda", "2.16.0"},
+		{"docker.elastic.co/eck/eck-operator:3.3.0", "eck-operator", "3.3.0"},
+		{"ghcr.io/cloudnative-pg/cloudnative-pg:1.29.0", "cloudnative-pg", "1.29.0"},
+		{"ghcr.io/cloudnative-pg/postgresql:16.4-1-bullseye", "postgresql", "16.4.0"},
+		{"quay.io/frrouting/frr:10.4.1", "frr", "10.4.1"},
 
+		{image: "clickhouse/clickhouse-keeper:25.3.2.39"},
+		{image: "altinity/clickhouse-operator:0.25.0"},
+		{image: "pravega/zookeeper:0.2.15"},
+		{image: "confluentinc/cp-kafka:7.6.0"},
+		{image: "confluentinc/cp-zookeeper:7.6.0"},
+		{image: "quay.io/strimzi/operator:0.45.0"},
+		{image: "quay.io/keycloak/keycloak-operator:26.8.4"},
+		{image: "public.ecr.aws/aws-observability/aws-for-fluent-bit:2.32.0"},
+		{image: "ghcr.io/kedacore/keda-metrics-apiserver:2.16.0"},
 		{image: "registry.example.com/my-nginx:1.2.3"},
 		{image: "registry.example.com/my-redis:1.2.3"},
 		{image: "ghcr.io/gurucomputing/headscale-ui:2025.08.23"},
@@ -120,12 +145,14 @@ func TestCollectNamespaceImages(t *testing.T) {
 
 	deployment := &appsv1.Deployment{ObjectMeta: meta, Spec: appsv1.DeploymentSpec{Template: template("deployment")}}
 	deployment.Spec.Template.Spec.InitContainers = []corev1.Container{{Image: "init"}}
+	operatorPod := pod("operator-pod", "Cluster", corev1.RestartPolicyAlways)
+	operatorPod.Spec.InitContainers = []corev1.Container{{Image: "operator-init"}}
 	client := fake.NewClientset(
 		&corev1.Namespace{ObjectMeta: metav1.ObjectMeta{Name: "ns"}},
 		deployment,
 		&appsv1.StatefulSet{ObjectMeta: meta, Spec: appsv1.StatefulSetSpec{Template: template("statefulset")}},
 		&appsv1.DaemonSet{ObjectMeta: meta, Spec: appsv1.DaemonSetSpec{Template: template("daemonset")}},
-		pod("operator-pod", "Cluster", corev1.RestartPolicyAlways),
+		operatorPod,
 		pod("replicaset-pod", "ReplicaSet", corev1.RestartPolicyAlways),
 		pod("job-pod", "Job", corev1.RestartPolicyNever),
 		pod("workflow-pod", "Workflow", corev1.RestartPolicyNever),

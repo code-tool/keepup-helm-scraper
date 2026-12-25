@@ -37,7 +37,7 @@ type ClusterInfo struct {
 	HelmCharts  []HelmChartInfo `json:"helm_charts"`
 }
 
-var versionRe = regexp.MustCompile(`(\d+)\.(\d+)(\.\d+)?`)
+var versionRe = regexp.MustCompile(`(\d+)\.(\d+)((?:\.\d+){0,2})`)
 
 func main() {
 	ctx := context.Background()
@@ -238,7 +238,8 @@ func collectFromOperatorPods(
 
 	for _, p := range pods.Items {
 		if isOperatorPod(p) {
-			collectImages(p.Spec, ns, acc)
+			// init containers may run the operator's own image
+			collectImages(corev1.PodSpec{Containers: p.Spec.Containers}, ns, acc)
 		}
 	}
 	return nil
