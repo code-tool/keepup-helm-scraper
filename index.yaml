@@ -13,6 +13,16 @@ entries:
   keepup-helm-scraper:
   - apiVersion: v2
     appVersion: 0.6.0
+    created: "2026-12-25T18:06:15.046851037Z"
+    description: A Helm chart for scrape charts release information.
+    digest: 37bcd022596fd22bfba32c75f862325aa199bd6677186255d11f5ce6e9c0e70d
+    name: keepup-helm-scraper
+    type: application
+    urls:
+    - keepup-helm-scraper-0.8.0.tgz
+    version: 0.8.0
+  - apiVersion: v2
+    appVersion: 0.6.0
     created: "2026-12-25T14:46:20.111541656Z"
     description: A Helm chart for scrape charts release information.
     digest: 115ab6473b32c21cd784fb32ce4341c3abe7d8d3a5c6ea03e78e66aecbf6e6ea
@@ -181,4 +191,4 @@ entries:
     urls:
     - keepup-helm-scraper-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-25T14:46:20.111661937Z"
+generated: "2026-12-25T18:06:15.047036163Z"
