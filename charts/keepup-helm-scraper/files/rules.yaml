@@ -12,7 +12,7 @@ docker:
   versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
 
 - applicationName: 'victoriametrics'
-  detectionRegex: 'victoriametrics\/victoria-metrics:'
+  detectionRegex: 'victoriametrics\/(victoria-metrics|vmstorage):'
   versionRegex: '(:(v)?(\d+)\.(\d+)(\.(\d+))?)((@sha)?.*)?$'
 
 - applicationName: 'envoy'
